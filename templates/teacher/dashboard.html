@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Teacher Dashboard</h2>
+        <p class="lead">Welcome back, {{ teacher.user.full_name }}!</p>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stats-card bg-primary text-white">
+            <div class="number">{{ total_students }}</div>
+            <div class="label">Total Students</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card bg-success text-white">
+            <div class="number">{{ active_students }}</div>
+            <div class="label">Active This Week</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card bg-info text-white">
+            <div class="number">{{ total_conversations }}</div>
+            <div class="label">Sessions This Week</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card bg-warning text-white">
+            <div class="number">{{ (total_conversations / total_students)|round(1) if total_students > 0 else 0 }}</div>
+            <div class="label">Avg Sessions/Student</div>
+        </div>
+    </div>
+</div>
+
+<!-- Current Lesson Focus -->
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bullseye"></i> Current Lesson Focus</h5>
+                <a href="{{ url_for('teacher.lesson_focus') }}" class="btn btn-sm btn-light">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+            </div>
+            <div class="card-body">
+                {% if current_lesson %}
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Topic:</strong><br>
+                        {{ current_lesson.lesson_topic }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Domain:</strong><br>
+                        {{ current_lesson.wida_domain }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Level:</strong><br>
+                        WIDA Level {{ current_lesson.wida_level }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Skill Focus:</strong><br>
+                        {{ current_lesson.skill_focus }}
+                    </div>
+                </div>
+                {% if current_lesson.instructions %}
+                <div class="row mt-3">
+                    <div class="col">
+                        <strong>Instructions for AI:</strong><br>
+                        <em>{{ current_lesson.instructions }}</em>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="row mt-3">
+                    <div class="col">
+                        <small class="text-muted">
+                            Last updated: {{ current_lesson.updated_at|datetime }}
+                        </small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> No active lesson focus set. 
+                    <a href="{{ url_for('teacher.lesson_focus') }}" class="alert-link">Set one now</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="{{ url_for('teacher.lesson_focus') }}" class="btn btn-primary">
+                        <i class="bi bi-book"></i> Set Lesson Focus
+                    </a>
+                    <a href="{{ url_for('teacher.live_monitor') }}" class="btn btn-success">
+                        <i class="bi bi-broadcast"></i> Live Monitor
+                    </a>
+                    <a href="{{ url_for('teacher.students') }}" class="btn btn-info">
+                        <i class="bi bi-people"></i> View All Students
+                    </a>
+                    <a href="{{ url_for('teacher.reports') }}" class="btn btn-secondary">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Generate Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Students Overview -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Students Overview</h5>
+                <a href="{{ url_for('teacher.students') }}" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if students %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Grade</th>
+                                <th>Native Language</th>
+                                <th>Proficiency</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students[:10] %}
+                            <tr>
+                                <td>{{ student.user.full_name }}</td>
+                                <td>{{ student.grade_level }}</td>
+                                <td>{{ student.native_language }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ student.proficiency_level }}</span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('teacher.student_detail', student_id=student.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if students|length > 10 %}
+                <div class="text-center">
+                    <a href="{{ url_for('teacher.students') }}" class="btn btn-outline-secondary">
+                        View All {{ students|length }} Students
+                    </a>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-people" style="font-size: 3rem;"></i>
+                    <p class="mt-2">No students assigned yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activity (Last 7 Days)</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_conversations %}
+                <div class="list-group list-group-flush">
+                    {% for conv in recent_conversations %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">
+                                    {{ conv.student.user.full_name }}
+                                    {% if conv.ended_at %}
+                                    <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">In Progress</span>
+                                    {% endif %}
+                                </h6>
+                                <p class="mb-1">
+                                    <strong>Topic:</strong> {{ conv.topic or 'General Practice' }}
+                                </p>
+                                <small class="text-muted">
+                                    {{ conv.started_at|datetime }}
+                                    {% if conv.messages %}
+                                    • {{ conv.messages|length }} messages
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div>
+                                <a href="{{ url_for('teacher.view_conversation', session_id=conv.session_id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-chat-dots" style="font-size: 3rem;"></i>
+                    <p class="mt-2">No recent activity</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

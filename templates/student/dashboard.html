@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Welcome back, {{ student.user.full_name }}! 👋</h2>
+        <p class="lead">Ready to practice your English today?</p>
+    </div>
+</div>
+
+<!-- Today's Lesson Focus -->
+{% if lesson_focus %}
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-bullseye"></i> Today's Lesson Focus</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Topic:</strong> {{ lesson_focus.lesson_topic }}</p>
+                        <p><strong>Domain:</strong> {{ lesson_focus.wida_domain }}</p>
+                        <p><strong>Level:</strong> WIDA Level {{ lesson_focus.wida_level }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Skill Focus:</strong> {{ lesson_focus.skill_focus }}</p>
+                        {% if lesson_focus.instructions %}
+                        <p><strong>Instructions:</strong> {{ lesson_focus.instructions }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('student.practice') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-chat-dots"></i> Start Practice Session
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Your teacher hasn't set a lesson focus yet. You can still practice!
+            <a href="{{ url_for('student.practice') }}" class="btn btn-sm btn-primary ms-3">
+                <i class="bi bi-chat-dots"></i> Start Free Practice
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Student Stats -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stats-card">
+            <div class="number">{{ recent_conversations|length }}</div>
+            <div class="label">Recent Sessions</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card">
+            <div class="number">{{ student.proficiency_level }}</div>
+            <div class="label">Current Level</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card">
+            <div class="number">{{ topics|length }}</div>
+            <div class="label">Active Topics</div>
+        </div>
+    </div>
+</div>
+
+<!-- Your Topics -->
+{% if topics %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Your Topics</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">These are topics you're interested in. The AI tutor will use these to make lessons more engaging!</p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for topic in topics %}
+                    <span class="badge bg-primary fs-6 px-3 py-2">{{ topic.topic_name }}</span>
+                    {% endfor %}
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('student.profile') }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus-circle"></i> Add More Topics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Conversations -->
+{% if recent_conversations %}
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Practice Sessions</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for conv in recent_conversations %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">{{ conv.topic or 'General Practice' }}</h6>
+                            <small class="text-muted">
+                                {{ conv.started_at|datetime }}
+                                {% if conv.ended_at %}
+                                - {{ conv.messages|length }} messages
+                                {% else %}
+                                <span class="badge bg-warning">In Progress</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div>
+                            {% if conv.ended_at %}
+                            <a href="{{ url_for('student.view_conversation', session_id=conv.session_id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('student.conversation', session_id=conv.session_id) }}" 
+                               class="btn btn-sm btn-primary">
+                                <i class="bi bi-arrow-right-circle"></i> Continue
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('student.history') }}" class="btn btn-outline-secondary">
+                        View All History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-chat-dots" style="font-size: 4rem; color: #ccc;"></i>
+                <h5 class="mt-3">No Practice Sessions Yet</h5>
+                <p class="text-muted">Start your first practice session to begin learning!</p>
+                <a href="{{ url_for('student.practice') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-chat-dots"></i> Start First Session
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

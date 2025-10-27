@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Students - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-people"></i> All Students</h2>
+        <p class="lead">Manage and monitor your students</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Student Overview</h5>
+            </div>
+            <div class="card-body">
+                {% if student_stats %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Grade</th>
+                                <th>Native Language</th>
+                                <th>Proficiency Level</th>
+                                <th>Total Sessions</th>
+                                <th>This Week</th>
+                                <th>Last Activity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in student_stats %}
+                            <tr>
+                                <td>
+                                    <strong>{{ stat.student.user.full_name }}</strong><br>
+                                    <small class="text-muted">{{ stat.student.user.username }}</small>
+                                </td>
+                                <td>{{ stat.student.grade_level }}</td>
+                                <td>{{ stat.student.native_language }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ stat.student.proficiency_level }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ stat.total_conversations }}</span>
+                                </td>
+                                <td>
+                                    {% if stat.recent_conversations > 0 %}
+                                    <span class="badge bg-success">{{ stat.recent_conversations }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">0</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if stat.student.conversations %}
+                                    <small>{{ stat.student.conversations[-1].started_at|datetime }}</small>
+                                    {% else %}
+                                    <small class="text-muted">Never</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('teacher.student_detail', student_id=stat.student.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View Details
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-people" style="font-size: 4rem;"></i>
+                    <h5 class="mt-3">No Students Assigned</h5>
+                    <p>Students will appear here once they are assigned to you.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if student_stats %}
+<div class="row mt-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="number">{{ student_stats|length }}</div>
+                            <div class="label">Total Students</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="number">{{ student_stats|selectattr('recent_conversations', 'gt', 0)|list|length }}</div>
+                            <div class="label">Active This Week</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="number">{{ (student_stats|map(attribute='total_conversations')|sum) }}</div>
+                            <div class="label">Total Sessions</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="number">{{ (student_stats|map(attribute='recent_conversations')|sum) }}</div>
+                            <div class="label">This Week</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

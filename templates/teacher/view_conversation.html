@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}View Conversation - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <a href="{{ url_for('teacher.student_detail', student_id=conversation.student.id) }}" 
+           class="btn btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left"></i> Back to Student
+        </a>
+        <h2><i class="bi bi-chat-dots"></i> Conversation Review</h2>
+        <p class="lead">
+            Student: <strong>{{ conversation.student.user.full_name }}</strong> - 
+            {{ conversation.topic or 'General Practice' }}
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Conversation Messages -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-chat-text"></i> Conversation Transcript</h5>
+            </div>
+            <div class="card-body">
+                <div class="chat-container" style="height: auto; max-height: 600px;">
+                    {% for msg in conversation.messages %}
+                    <div class="message {{ msg.role }}">
+                        <div>
+                            <strong>
+                                {% if msg.role == 'student' %}
+                                    <i class="bi bi-person-circle"></i> {{ conversation.student.user.full_name }}
+                                {% else %}
+                                    <i class="bi bi-robot"></i> AI Tutor
+                                {% endif %}
+                            </strong><br>
+                            {{ msg.content }}
+                        </div>
+                        <div class="message-time">
+                            {{ msg.timestamp|datetime }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer text-muted d-flex justify-content-between">
+                <span><i class="bi bi-chat"></i> {{ conversation.messages|length }} total messages</span>
+                <button class="btn btn-sm btn-outline-primary" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print Transcript
+                </button>
+            </div>
+        </div>
+
+        <!-- Teacher Notes (Future Enhancement) -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-pencil-square"></i> Teacher Notes</h6>
+            </div>
+            <div class="card-body">
+                <textarea class="form-control" rows="3" 
+                          placeholder="Add notes about this conversation... (Feature coming soon)"></textarea>
+                <button class="btn btn-sm btn-primary mt-2" disabled>
+                    <i class="bi bi-save"></i> Save Notes (Coming Soon)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Session Info -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Session Details</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Student:</strong><br>
+                    <a href="{{ url_for('teacher.student_detail', student_id=conversation.student.id) }}">
+                        {{ conversation.student.user.full_name }}
+                    </a>
+                </p>
+                <p><strong>Topic:</strong><br>{{ conversation.topic or 'General Practice' }}</p>
+                <p><strong>Started:</strong><br>{{ conversation.started_at|datetime }}</p>
+                {% if conversation.ended_at %}
+                <p><strong>Ended:</strong><br>{{ conversation.ended_at|datetime }}</p>
+                <p><strong>Duration:</strong><br>
+                    {{ ((conversation.ended_at - conversation.started_at).total_seconds() / 60)|round }} minutes
+                </p>
+                {% else %}
+                <p><span class="badge bg-warning">Session In Progress</span></p>
+                {% endif %}
+                <p><strong>Total Messages:</strong> {{ conversation.messages|length }}</p>
+                <p class="mb-0">
+                    <strong>Student Messages:</strong> 
+                    {{ conversation.messages|selectattr('role', 'equalto', 'student')|list|length }}
+                </p>
+            </div>
+        </div>
+
+        <!-- AI Assessment -->
+        {% if conversation.assessment %}
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="bi bi-trophy"></i> AI Assessment</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="display-4 text-success">
+                        {{ conversation.assessment.overall_score|round }}
+                    </div>
+                    <p class="text-muted">Overall Score</p>
+                </div>
+
+                <h6><i class="bi bi-bar-chart"></i> Detailed Scores:</h6>
+                <ul class="list-unstyled">
+                    {% if conversation.assessment.vocabulary_score %}
+                    <li><strong>Vocabulary:</strong> {{ conversation.assessment.vocabulary_score|round }}</li>
+                    {% endif %}
+                    {% if conversation.assessment.grammar_score %}
+                    <li><strong>Grammar:</strong> {{ conversation.assessment.grammar_score|round }}</li>
+                    {% endif %}
+                    {% if conversation.assessment.fluency_score %}
+                    <li><strong>Fluency:</strong> {{ conversation.assessment.fluency_score|round }}</li>
+                    {% endif %}
+                    {% if conversation.assessment.comprehension_score %}
+                    <li><strong>Comprehension:</strong> {{ conversation.assessment.comprehension_score|round }}</li>
+                    {% endif %}
+                </ul>
+
+                <hr>
+
+                <h6><i class="bi bi-star"></i> Strengths:</h6>
+                <p>{{ conversation.assessment.strengths }}</p>
+
+                <h6><i class="bi bi-lightbulb"></i> Areas for Improvement:</h6>
+                <p>{{ conversation.assessment.areas_for_improvement }}</p>
+
+                {% if conversation.assessment.recommendations %}
+                <h6><i class="bi bi-clipboard-check"></i> Recommendations:</h6>
+                <p class="mb-0">{{ conversation.assessment.recommendations }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Student Context -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-person-badge"></i> Student Context</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Grade:</strong> {{ conversation.student.grade_level }}</p>
+                <p><strong>Native Language:</strong> {{ conversation.student.native_language }}</p>
+                <p><strong>Proficiency:</strong> 
+                    <span class="badge bg-info">{{ conversation.student.proficiency_level }}</span>
+                </p>
+                {% if conversation.student.topics %}
+                <p class="mb-0"><strong>Interests:</strong><br>
+                    {% for topic in conversation.student.topics %}
+                    {% if topic.is_active %}
+                    <span class="badge bg-secondary">{{ topic.topic_name }}</span>
+                    {% endif %}
+                    {% endfor %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style media="print">
+    .navbar, .btn, .card:not(.card:first-of-type), footer, .col-lg-4 {
+        display: none !important;
+    }
+    
+    .col-lg-8 {
+        width: 100% !important;
+    }
+    
+    .chat-container {
+        max-height: none !important;
+    }
+    
+    .card {
+        border: 1px solid #000 !important;
+    }
+</style>
+{% endblock %}

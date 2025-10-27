@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Lesson Focus - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-book"></i> Lesson Focus Management</h2>
+        <p class="lead">Set the current lesson focus aligned with WIDA standards</p>
+    </div>
+</div>
+
+<!-- Current Lesson Focus Form -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    {% if current_focus %}
+                    <i class="bi bi-pencil"></i> Update Lesson Focus
+                    {% else %}
+                    <i class="bi bi-plus-circle"></i> Create Lesson Focus
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('teacher.lesson_focus') }}">
+                    <div class="mb-3">
+                        <label for="wida_domain" class="form-label">WIDA Domain <span class="text-danger">*</span></label>
+                        <select class="form-select" id="wida_domain" name="wida_domain" required>
+                            <option value="">Select Domain...</option>
+                            <option value="Speaking" {% if current_focus and current_focus.wida_domain == 'Speaking' %}selected{% endif %}>Speaking</option>
+                            <option value="Listening" {% if current_focus and current_focus.wida_domain == 'Listening' %}selected{% endif %}>Listening</option>
+                            <option value="Reading" {% if current_focus and current_focus.wida_domain == 'Reading' %}selected{% endif %}>Reading</option>
+                            <option value="Writing" {% if current_focus and current_focus.wida_domain == 'Writing' %}selected{% endif %}>Writing</option>
+                        </select>
+                        <div class="form-text">The language domain to focus on</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="wida_level" class="form-label">WIDA Level <span class="text-danger">*</span></label>
+                        <select class="form-select" id="wida_level" name="wida_level" required>
+                            <option value="">Select Level...</option>
+                            <option value="1" {% if current_focus and current_focus.wida_level == '1' %}selected{% endif %}>Level 1 - Entering</option>
+                            <option value="2" {% if current_focus and current_focus.wida_level == '2' %}selected{% endif %}>Level 2 - Emerging</option>
+                            <option value="3" {% if current_focus and current_focus.wida_level == '3' %}selected{% endif %}>Level 3 - Developing</option>
+                            <option value="4" {% if current_focus and current_focus.wida_level == '4' %}selected{% endif %}>Level 4 - Expanding</option>
+                            <option value="5" {% if current_focus and current_focus.wida_level == '5' %}selected{% endif %}>Level 5 - Bridging</option>
+                            <option value="6" {% if current_focus and current_focus.wida_level == '6' %}selected{% endif %}>Level 6 - Reaching</option>
+                        </select>
+                        <div class="form-text">Target proficiency level</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="skill_focus" class="form-label">Skill Focus <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="skill_focus" name="skill_focus" 
+                               value="{{ current_focus.skill_focus if current_focus else '' }}" 
+                               placeholder="e.g., Using descriptive adjectives, Past tense verbs, Question formation"
+                               required>
+                        <div class="form-text">Specific skill or language feature to practice</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="lesson_topic" class="form-label">Lesson Topic <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="lesson_topic" name="lesson_topic" 
+                               value="{{ current_focus.lesson_topic if current_focus else '' }}" 
+                               placeholder="e.g., Describing animals, Telling stories, Asking for directions"
+                               required>
+                        <div class="form-text">The topic or theme for conversations</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="instructions" class="form-label">Instructions for AI Tutor</label>
+                        <textarea class="form-control" id="instructions" name="instructions" rows="4" 
+                                  placeholder="e.g., Encourage students to use at least 3 descriptive adjectives. Provide sentence frames if they struggle. Focus on oral production rather than written accuracy.">{{ current_focus.instructions if current_focus else '' }}</textarea>
+                        <div class="form-text">How should the AI tutor guide the lesson? (Optional but recommended)</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Save Lesson Focus
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- WIDA Reference Guide -->
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> WIDA Level Guide</h6>
+            </div>
+            <div class="card-body">
+                <small>
+                    <p><strong>Level 1 - Entering:</strong> Minimal comprehension, single words/phrases</p>
+                    <p><strong>Level 2 - Emerging:</strong> Basic understanding, simple sentences</p>
+                    <p><strong>Level 3 - Developing:</strong> Intermediate proficiency, some complex structures</p>
+                    <p><strong>Level 4 - Expanding:</strong> Good proficiency, varied vocabulary</p>
+                    <p><strong>Level 5 - Bridging:</strong> Near native-like, specialized language</p>
+                    <p class="mb-0"><strong>Level 6 - Reaching:</strong> Native-like performance</p>
+                </small>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Tips</h6>
+            </div>
+            <div class="card-body">
+                <small>
+                    <ul class="mb-0">
+                        <li>Update lesson focus daily or weekly based on curriculum</li>
+                        <li>Be specific in skill focus for better AI guidance</li>
+                        <li>Use instructions to customize teaching approach</li>
+                        <li>Consider student interests when choosing topics</li>
+                    </ul>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Past Lesson Focuses -->
+{% if past_focuses %}
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-archive"></i> Previous Lesson Focuses</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Domain</th>
+                                <th>Level</th>
+                                <th>Topic</th>
+                                <th>Skill</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for focus in past_focuses %}
+                            <tr>
+                                <td>{{ focus.updated_at|datetime }}</td>
+                                <td><span class="badge bg-secondary">{{ focus.wida_domain }}</span></td>
+                                <td>Level {{ focus.wida_level }}</td>
+                                <td>{{ focus.lesson_topic }}</td>
+                                <td>{{ focus.skill_focus }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary reactivate-btn" 
+                                            data-focus-id="{{ focus.id }}">
+                                        <i class="bi bi-arrow-clockwise"></i> Reactivate
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Reactivate past lesson focus
+    document.querySelectorAll('.reactivate-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            if (!confirm('Reactivate this lesson focus? This will replace the current active focus.')) {
+                return;
+            }
+
+            const focusId = this.dataset.focusId;
+            this.disabled = true;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Activating...';
+
+            try {
+                const response = await fetch(`/teacher/lesson-focus/${focusId}/activate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error reactivating lesson focus');
+                    this.disabled = false;
+                    this.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Reactivate';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error reactivating lesson focus');
+                this.disabled = false;
+                this.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Reactivate';
+            }
+        });
+    });
+</script>
+{% endblock %}

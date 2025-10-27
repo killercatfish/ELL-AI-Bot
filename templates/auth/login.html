@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Login - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2><i class="bi bi-mortarboard-fill text-primary"></i></h2>
+                    <h3>Welcome Back!</h3>
+                    <p class="text-muted">Sign in to continue learning</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In
+                    </button>
+                </form>
+
+                <hr>
+
+                <div class="alert alert-info">
+                    <strong>Demo Accounts:</strong><br>
+                    <small>
+                        <strong>Teacher:</strong> username: <code>teacher_demo</code>, password: <code>teacher123</code><br>
+                        <strong>Student:</strong> username: <code>student_demo</code>, password: <code>student123</code>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

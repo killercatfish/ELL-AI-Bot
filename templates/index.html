@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Home - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row align-items-center min-vh-75">
+    <div class="col-lg-6">
+        <h1 class="display-4 mb-4">
+            <i class="bi bi-mortarboard-fill text-primary"></i><br>
+            ELL AI Tutor
+        </h1>
+        <p class="lead mb-4">
+            An adaptive AI-powered tutoring system for English Language Learners. 
+            Practice English conversation with an AI tutor that adapts to your level and interests.
+        </p>
+        
+        <div class="d-grid gap-3 d-sm-flex mb-5">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+            </a>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5><i class="bi bi-people text-primary"></i> For Students</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Practice English conversation</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Learn at your own level</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Get instant feedback</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Track your progress</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5><i class="bi bi-person-workspace text-info"></i> For Teachers</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Set lesson focuses</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Monitor student progress</li>
+                            <li><i class="bi bi-check-circle text-success"></i> View AI assessments</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Generate reports</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="text-center">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    <i class="bi bi-chat-dots-fill text-primary" style="font-size: 8rem;"></i>
+                    <h3 class="mt-4">Powered by AI</h3>
+                    <p class="text-muted mb-0">
+                        Using Google Gemini to provide personalized, adaptive English language instruction 
+                        aligned with WIDA standards.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5 pt-5 border-top">
+    <div class="col text-center">
+        <h3 class="mb-4">Key Features</h3>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-robot text-primary" style="font-size: 3rem;"></i>
+                <h5 class="mt-3">Adaptive AI Tutor</h5>
+                <p class="text-muted">
+                    Conversations adapt in real-time to student proficiency level and learning needs
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-book text-info" style="font-size: 3rem;"></i>
+                <h5 class="mt-3">WIDA Aligned</h5>
+                <p class="text-muted">
+                    Lesson focuses aligned with WIDA English Language Development Standards
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-graph-up text-success" style="font-size: 3rem;"></i>
+                <h5 class="mt-3">Progress Tracking</h5>
+                <p class="text-muted">
+                    Teachers can monitor student progress and view AI-generated assessments
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5 pt-5">
+    <div class="col-lg-8 mx-auto text-center">
+        <div class="alert alert-info">
+            <h5><i class="bi bi-info-circle"></i> Demo Accounts Available</h5>
+            <p class="mb-0">
+                Try out the system with our demo accounts. Login credentials are shown on the login page.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.user.full_name }} - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <a href="{{ url_for('teacher.students') }}" class="btn btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left"></i> Back to Students
+        </a>
+        <h2><i class="bi bi-person-circle"></i> {{ student.user.full_name }}</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Student Info -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Student Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ student.user.username }}</p>
+                <p><strong>Email:</strong> {{ student.user.email }}</p>
+                <p><strong>Grade Level:</strong> {{ student.grade_level }}</p>
+                <p><strong>Native Language:</strong> {{ student.native_language }}</p>
+                <p><strong>Proficiency Level:</strong> 
+                    <span class="badge bg-info">{{ student.proficiency_level }}</span>
+                </p>
+                <p><strong>Account Created:</strong><br>
+                    <small>{{ student.user.created_at|datetime }}</small>
+                </p>
+                <p class="mb-0"><strong>Last Login:</strong><br>
+                    <small>{{ student.user.last_login|datetime if student.user.last_login else 'Never' }}</small>
+                </p>
+            </div>
+        </div>
+
+        <!-- Topics of Interest -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Topics of Interest</h6>
+            </div>
+            <div class="card-body">
+                {% if student.topics %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for topic in student.topics %}
+                    {% if topic.is_active %}
+                    <span class="badge bg-primary">{{ topic.topic_name }}</span>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0"><small>No topics set</small></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Activity Stats -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-graph-up"></i> Activity Summary</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Total Conversations:</strong> {{ conversations|length }}</p>
+                <p><strong>Total Assessments:</strong> {{ assessments|length }}</p>
+                {% if assessments %}
+                <p class="mb-0"><strong>Average Score:</strong> 
+                    {{ (assessments|map(attribute='overall_score')|sum / assessments|length)|round }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-8">
+        <!-- Recent Conversations -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-chat-dots"></i> Recent Conversations</h5>
+            </div>
+            <div class="card-body">
+                {% if conversations %}
+                <div class="list-group list-group-flush">
+                    {% for conv in conversations %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">
+                                    {{ conv.topic or 'General Practice' }}
+                                    {% if conv.ended_at %}
+                                    <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">In Progress</span>
+                                    {% endif %}
+                                </h6>
+                                <p class="mb-0 text-muted">
+                                    <small>
+                                        <i class="bi bi-calendar"></i> {{ conv.started_at|datetime }}
+                                        {% if conv.ended_at %}
+                                        <i class="bi bi-clock ms-2"></i> {{ ((conv.ended_at - conv.started_at).total_seconds() / 60)|round }} min
+                                        {% endif %}
+                                        <i class="bi bi-chat ms-2"></i> {{ conv.messages|length }} messages
+                                    </small>
+                                </p>
+                            </div>
+                            <div>
+                                <a href="{{ url_for('teacher.view_conversation', session_id=conv.session_id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-chat-dots" style="font-size: 3rem;"></i>
+                    <p class="mt-2">No conversations yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Assessments -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Recent Assessments</h5>
+            </div>
+            <div class="card-body">
+                {% if assessments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Overall Score</th>
+                                <th>Vocabulary</th>
+                                <th>Grammar</th>
+                                <th>Fluency</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for assessment in assessments %}
+                            <tr>
+                                <td><small>{{ assessment.created_at|datetime }}</small></td>
+                                <td>
+                                    <span class="badge bg-primary">{{ assessment.overall_score|round }}</span>
+                                </td>
+                                <td>{{ assessment.vocabulary_score|round if assessment.vocabulary_score else 'N/A' }}</td>
+                                <td>{{ assessment.grammar_score|round if assessment.grammar_score else 'N/A' }}</td>
+                                <td>{{ assessment.fluency_score|round if assessment.fluency_score else 'N/A' }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info view-assessment-btn" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#assessmentModal{{ assessment.id }}">
+                                        <i class="bi bi-eye"></i> Details
+                                    </button>
+                                </td>
+                            </tr>
+                            
+                            <!-- Assessment Detail Modal -->
+                            <div class="modal fade" id="assessmentModal{{ assessment.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Assessment Details</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>Date:</strong> {{ assessment.created_at|datetime }}</p>
+                                            <p><strong>Overall Score:</strong> {{ assessment.overall_score|round }}</p>
+                                            
+                                            <hr>
+                                            
+                                            <h6><i class="bi bi-star"></i> Strengths:</h6>
+                                            <p>{{ assessment.strengths }}</p>
+                                            
+                                            <h6><i class="bi bi-lightbulb"></i> Areas for Improvement:</h6>
+                                            <p>{{ assessment.areas_for_improvement }}</p>
+                                            
+                                            {% if assessment.recommendations %}
+                                            <h6><i class="bi bi-clipboard-check"></i> Recommendations:</h6>
+                                            <p class="mb-0">{{ assessment.recommendations }}</p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <a href="{{ url_for('teacher.view_conversation', session_id=assessment.conversation.session_id) }}" 
+                                               class="btn btn-primary">View Conversation</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-clipboard-check" style="font-size: 3rem;"></i>
+                    <p class="mt-2">No assessments yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

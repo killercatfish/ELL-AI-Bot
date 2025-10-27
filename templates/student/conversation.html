@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Session - ELL AI Tutor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-chat-dots"></i> Practice Session
+                    {% if lesson_focus %}
+                        - {{ lesson_focus.lesson_topic }}
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Chat Container -->
+                <div class="chat-container" id="chatContainer">
+                    <div class="text-center text-muted py-4" id="initialMessage">
+                        <i class="bi bi-chat-heart" style="font-size: 3rem;"></i>
+                        <p class="mt-3">Start the conversation by typing a message below!</p>
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <form id="chatForm" class="mt-3">
+                    <div class="input-group">
+                        <input type="text" 
+                               class="form-control" 
+                               id="messageInput" 
+                               placeholder="Type your message here..."
+                               autocomplete="off"
+                               required>
+                        <button class="btn btn-primary" type="submit" id="sendBtn">
+                            <i class="bi bi-send"></i> Send
+                        </button>
+                    </div>
+                    <div class="form-text">Press Enter to send</div>
+                </form>
+
+                <!-- End Session Button -->
+                <div class="mt-3">
+                    <button class="btn btn-outline-danger" id="endSessionBtn">
+                        <i class="bi bi-stop-circle"></i> End Practice Session
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Lesson Info -->
+        {% if lesson_focus %}
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="bi bi-bullseye"></i> Today's Focus</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Domain:</strong> {{ lesson_focus.wida_domain }}</p>
+                <p><strong>Level:</strong> WIDA Level {{ lesson_focus.wida_level }}</p>
+                <p><strong>Skill:</strong> {{ lesson_focus.skill_focus }}</p>
+                {% if lesson_focus.instructions %}
+                <hr>
+                <p class="mb-0"><small>{{ lesson_focus.instructions }}</small></p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Topic Selection -->
+        {% if topics %}
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Your Topics</h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted"><small>Select a topic to talk about:</small></p>
+                <div class="d-grid gap-2">
+                    {% for topic in topics %}
+                    <button class="btn btn-sm btn-outline-primary topic-btn" data-topic-id="{{ topic.id }}">
+                        {{ topic.topic_name }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Tips -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightbulb-fill"></i> Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0" style="font-size: 0.9rem;">
+                    <li>Take your time to think before responding</li>
+                    <li>It's okay to make mistakes - that's how we learn!</li>
+                    <li>Try to write complete sentences</li>
+                    <li>Ask questions if you don't understand</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assessment Modal -->
+<div class="modal fade" id="assessmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-trophy"></i> Great Work!</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <div class="display-4 text-success" id="overallScore">--</div>
+                    <p class="text-muted">Overall Score</p>
+                </div>
+                
+                <h6><i class="bi bi-star"></i> Strengths:</h6>
+                <p id="strengths">--</p>
+                
+                <h6><i class="bi bi-lightbulb"></i> Areas to Practice:</h6>
+                <p id="improvements">--</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const sessionId = "{{ conversation.session_id }}";
+    const chatContainer = document.getElementById('chatContainer');
+    const chatForm = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const endSessionBtn = document.getElementById('endSessionBtn');
+    let selectedTopic = null;
+    let messageCount = 0;
+
+    // Topic selection
+    document.querySelectorAll('.topic-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedTopic = this.dataset.topicId;
+        });
+    });
+
+    // Send message
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        // Disable input while processing
+        messageInput.disabled = true;
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...';
+
+        // Hide initial message
+        document.getElementById('initialMessage')?.remove();
+
+        // Add student message to chat
+        addMessage('student', message);
+        messageInput.value = '';
+
+        try {
+            // Send to API
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    message: message,
+                    topic: selectedTopic
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Add AI response
+                addMessage('ai', data.response);
+                messageCount++;
+            } else {
+                addMessage('ai', 'Sorry, I had trouble understanding that. Can you try again?');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            addMessage('ai', 'Oops! Something went wrong. Please try again.');
+        } finally {
+            // Re-enable input
+            messageInput.disabled = false;
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<i class="bi bi-send"></i> Send';
+            messageInput.focus();
+        }
+    });
+
+    // Add message to chat
+    function addMessage(role, content) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${role}`;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.textContent = content;
+        
+        const timeDiv = document.createElement('div');
+        timeDiv.className = 'message-time';
+        timeDiv.textContent = new Date().toLocaleTimeString();
+        
+        messageDiv.appendChild(contentDiv);
+        messageDiv.appendChild(timeDiv);
+        
+        chatContainer.appendChild(messageDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // End session
+    endSessionBtn.addEventListener('click', async () => {
+        if (messageCount < 2) {
+            if (!confirm('You haven\'t had much conversation yet. Are you sure you want to end?')) {
+                return;
+            }
+        }
+
+        endSessionBtn.disabled = true;
+        endSessionBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Ending...';
+
+        try {
+            const response = await fetch(`/api/conversation/${sessionId}/end`, {
+                method: 'POST'
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Show assessment modal
+                document.getElementById('overallScore').textContent = Math.round(data.assessment.overall_score);
+                document.getElementById('strengths').textContent = data.assessment.strengths;
+                document.getElementById('improvements').textContent = data.assessment.areas_for_improvement;
+                
+                const modal = new bootstrap.Modal(document.getElementById('assessmentModal'));
+                modal.show();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error ending session. Please try again.');
+            endSessionBtn.disabled = false;
+            endSessionBtn.innerHTML = '<i class="bi bi-stop-circle"></i> End Practice Session';
+        }
+    });
+
+    // Focus input on load
+    messageInput.focus();
+</script>
+{% endblock %}
